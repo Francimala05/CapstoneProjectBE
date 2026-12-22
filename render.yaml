@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pizzapazza-backend
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PG_URL
+        sync: false
+      - key: PG_USERNAME
+        sync: false
+      - key: PG_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_expirationM
+        value: "86400000"
+      - key: FRONTEND_URL
+        sync: false
