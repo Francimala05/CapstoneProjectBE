@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 
 @Configuration
@@ -37,15 +38,18 @@ public class WebSecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource.corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/utente/insert", "/error").permitAll()
-                        .requestMatchers("/utente/login", "/api/**").permitAll()
-                        .requestMatchers("/utente/get/**").permitAll()
-                        .requestMatchers("/api/ordini/asporto/utente/**").permitAll()
-                        .requestMatchers("/api/ordini/domicilio/utente/**").permitAll()
+                        // Pubblici: login, registrazione, lettura menù/stato, prenotazione ospite
+                        .requestMatchers("/utente/insert", "/utente/login", "/error", "/images/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/pizzas", "/api/panuozzi", "/api/fritti", "/api/drinks", "/api/stato-locale").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/prenotazioni", "/api/contatti/**").permitAll()
+                        // Solo proprietario: gestione menù, prenotazioni, chiusura locale
+                        .requestMatchers("/api/pizzas/**", "/api/panuozzi/**", "/api/fritti/**", "/api/drinks/**",
+                                "/api/prenotazioni", "/api/prenotazioni/**", "/api/stato-locale")
+                                .hasAuthority("PROPRIETARIO")
                         .requestMatchers("/utente/auth/**").hasAuthority("USER")
                         .requestMatchers("/utente/admin/**").hasAuthority("ADMIN")
-                        .requestMatchers("/utente/propietario/**").hasAuthority("PROPIETARIO")
-                        .requestMatchers("/images/**").permitAll()
+                        .requestMatchers("/utente/propietario/**").hasAuthority("PROPRIETARIO")
+                        .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
