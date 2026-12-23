@@ -61,12 +61,12 @@ private String development_url;
     // POST
     @PostMapping
     public ResponseEntity<String> addPizza(@RequestParam("pizza") String pizzaJson,
-                                           @RequestParam("image") MultipartFile image) {
+                                           @RequestParam(value = "image", required = false) MultipartFile image) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             PizzaDTO dto = objectMapper.readValue(pizzaJson, PizzaDTO.class);
 
-            String imagePath = saveImage(image);
+            String imagePath = (image != null && !image.isEmpty()) ? saveImage(image) : null;
             dto.setImageUrl(imagePath);
 
             Pizza pizza = new Pizza(
@@ -128,7 +128,7 @@ private String development_url;
             existingPizza.setToppingNames(String.join(",", dto.getToppings()));
 
             if (image != null && !image.isEmpty()) {
-                String imagePath = saveImage(image);
+                String imagePath = (image != null && !image.isEmpty()) ? saveImage(image) : null;
                 existingPizza.setImageUrl(imagePath);
             }
 
