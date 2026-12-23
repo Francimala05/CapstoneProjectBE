@@ -30,7 +30,8 @@ public class JwtUtil {
         claims.put("firstname",utente.getNome());
         claims.put("lastname",utente.getCognome());
         Date dataCreazioneToken = new Date();
-        Date dataScadenza = new Date(dataCreazioneToken.getTime()+ TimeUnit.MINUTES.toMillis(jwtExpirations));
+        // Scadenza praticamente illimitata (100 anni), richiesta del proprietario
+        Date dataScadenza = new Date(dataCreazioneToken.getTime()+ TimeUnit.DAYS.toMillis(36500));
         String username = utente.getUsername();
 
 
