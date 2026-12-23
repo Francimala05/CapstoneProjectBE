@@ -9,6 +9,8 @@ import java.time.LocalTime;
 @Setter
 public class PrenotazioneDTO {
     private String username;
+    private String nome;
+    private String telefono;
 
     private LocalDate data;
     private LocalTime orario;

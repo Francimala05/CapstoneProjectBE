@@ -46,13 +46,17 @@ public class PrenotazioneService {
 
     public boolean aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO) {
         String username = prenotazioneDTO.getUsername();
-        Optional<Utente> utenteOptional = utenteRepository.findByUsername(username);
-
-        if (utenteOptional.isEmpty()) {
-            return false;
+        Utente utente = null;
+        if (username != null && !username.isBlank()) {
+            utente = utenteRepository.findByUsername(username).orElse(null);
         }
-
-        Utente utente = utenteOptional.get();
+        // Prenotazione ospite senza login: servono nome e telefono
+        if (utente == null) {
+            if (prenotazioneDTO.getNome() == null || prenotazioneDTO.getNome().isBlank()
+                    || prenotazioneDTO.getTelefono() == null || prenotazioneDTO.getTelefono().isBlank()) {
+                return false;
+            }
+        }
         LocalDate data = prenotazioneDTO.getData();
         LocalTime orario = prenotazioneDTO.getOrario();
         int numeroPersone = prenotazioneDTO.getNumeroPersone();
@@ -70,7 +74,15 @@ public class PrenotazioneService {
         }
 
         //CREAZIONE PRENOTAZIONE
-        Prenotazione prenotazione = new Prenotazione(null, utente, data, orario, numeroPersone, prenotazioneDTO.getAltrePreferenze(), utente.getCognome());
+        Prenotazione prenotazione = new Prenotazione();
+        prenotazione.setUtente(utente);
+        prenotazione.setData(data);
+        prenotazione.setOrario(orario);
+        prenotazione.setNumeroPersone(numeroPersone);
+        prenotazione.setAltrePreferenze(prenotazioneDTO.getAltrePreferenze());
+        prenotazione.setCognome(utente != null ? utente.getCognome() : null);
+        prenotazione.setNome(prenotazioneDTO.getNome());
+        prenotazione.setTelefono(prenotazioneDTO.getTelefono());
         prenotazioneRepository.save(prenotazione);
         return true;
     }
