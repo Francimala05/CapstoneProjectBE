@@ -24,7 +24,7 @@ public class Prenotazione {
 
 	//COLLEGO A UTENTE
 	@ManyToOne
-	@JoinColumn(name = "idUtente", nullable = false)
+	@JoinColumn(name = "idUtente", nullable = true)
 	private Utente utente;
 
 	@Column(nullable = false)
@@ -41,4 +41,10 @@ public class Prenotazione {
 
 	@Column
 	private String cognome;
+
+	@Column
+	private String nome;
+
+	@Column
+	private String telefono;
 }
