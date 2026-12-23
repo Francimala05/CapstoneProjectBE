@@ -40,7 +40,7 @@ public class JwtUtil {
                 .setSubject(username)
                 .setClaims(claims)
                 .setExpiration(dataScadenza)
-                .signWith(SignatureAlgorithm.HS256,jwtSecret)
+                .signWith(getSignedKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
