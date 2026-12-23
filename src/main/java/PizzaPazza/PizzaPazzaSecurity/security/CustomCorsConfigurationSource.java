@@ -15,6 +15,8 @@ public class CustomCorsConfigurationSource {
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration corsConfig = new CorsConfiguration();
         corsConfig.addAllowedOrigin(frontendUrl);
+        corsConfig.addAllowedOrigin("https://pizzapazzadimalafronte.vercel.app");
+        corsConfig.addAllowedOrigin("https://capstone-project-fe-three.vercel.app");
         corsConfig.addAllowedOrigin("http://localhost:5173");
         corsConfig.addAllowedOrigin("http://localhost:8080");
         corsConfig.addAllowedMethod("*");
