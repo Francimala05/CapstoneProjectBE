@@ -43,14 +43,18 @@ private String development_url;
             dto.setFormato(pizza.getFormato());
             dto.setPrice(pizza.getPrice());
 
-            List<String> toppings = Arrays.asList(pizza.getToppingNames().split(","));
+            List<String> toppings = pizza.getToppingNames() == null ? List.of() : Arrays.asList(pizza.getToppingNames().split(","));
             dto.setToppings(toppings);
 
             String imageUrl = pizza.getImageUrl();
-            if (!imageUrl.startsWith("/images/")) {
-                imageUrl = "/images/" + imageUrl;
+            if (imageUrl == null || imageUrl.isBlank()) {
+                dto.setImageUrl(null);
+            } else {
+                if (!imageUrl.startsWith("/images/")) {
+                    imageUrl = "/images/" + imageUrl;
+                }
+                dto.setImageUrl(development_url + imageUrl);
             }
-            dto.setImageUrl(development_url + imageUrl);
 
             pizzaDTOs.add(dto);
         }

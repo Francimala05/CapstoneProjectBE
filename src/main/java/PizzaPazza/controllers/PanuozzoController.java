@@ -42,17 +42,21 @@ public class PanuozzoController {
             panuozzoDTO.setId(panuozzo.getId());
             panuozzoDTO.setName(panuozzo.getName());
 
-            List<String> toppings = Arrays.asList(panuozzo.getToppingNames().split(","));
+            List<String> toppings = panuozzo.getToppingNames() == null ? List.of() : Arrays.asList(panuozzo.getToppingNames().split(","));
             panuozzoDTO.setToppings(toppings);
 
             panuozzoDTO.setFormato(panuozzo.getFormato());
             panuozzoDTO.setPrice(panuozzo.getPrice());
 
             String imageUrl = panuozzo.getImageUrl();
-            if (!imageUrl.startsWith("/images/")) {
-                imageUrl = "/images/" + imageUrl;
+            if (imageUrl == null || imageUrl.isBlank()) {
+                panuozzoDTO.setImageUrl(null);
+            } else {
+                if (!imageUrl.startsWith("/images/")) {
+                    imageUrl = "/images/" + imageUrl;
+                }
+                panuozzoDTO.setImageUrl(development_url + imageUrl);
             }
-            panuozzoDTO.setImageUrl(development_url + imageUrl);
 
             panuozzoDTOs.add(panuozzoDTO);
         }
