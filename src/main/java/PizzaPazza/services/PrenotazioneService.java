@@ -5,6 +5,7 @@ import PizzaPazza.PizzaPazzaSecurity.model.entities.Utente;
 import PizzaPazza.PizzaPazzaSecurity.repository.UtenteRepository;
 import PizzaPazza.entities.Prenotazione;
 import PizzaPazza.repositories.PrenotazioneRepository;
+import PizzaPazza.repositories.StatoLocaleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,9 @@ public class PrenotazioneService {
 
     @Autowired
     private UtenteRepository utenteRepository;
+
+    @Autowired
+    private StatoLocaleRepository statoLocaleRepository;
 
     private static final int MAX_POSTI = 45;
 
@@ -45,6 +49,10 @@ public class PrenotazioneService {
     }
 
     public boolean aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO) {
+        // Locale chiuso manualmente dal proprietario: niente prenotazioni
+        if (statoLocaleRepository.findById(1L).map(s -> s.isChiusoManualmente()).orElse(false)) {
+            return false;
+        }
         String username = prenotazioneDTO.getUsername();
         Utente utente = null;
         if (username != null && !username.isBlank()) {
