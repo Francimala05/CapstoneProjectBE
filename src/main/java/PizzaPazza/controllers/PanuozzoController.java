@@ -63,7 +63,7 @@ public class PanuozzoController {
     // AGGIUNGE UN NUOVO PANUOZZO CON FORMATO E PREZZO
     @PostMapping
     public ResponseEntity<String> addPanuozzo(@RequestParam("panuozzo") String panuozzoJson,
-                                              @RequestParam("image") MultipartFile image) {
+                                              @RequestParam(value = "image", required = false) MultipartFile image) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             PanuozzoDTO panuozzoDTO = objectMapper.readValue(panuozzoJson, PanuozzoDTO.class);
@@ -72,7 +72,7 @@ public class PanuozzoController {
             String formato = panuozzoDTO.getFormato();
             double price = panuozzoDTO.getPrice();
 
-            String imagePath = saveImage(image);
+            String imagePath = (image != null && !image.isEmpty()) ? saveImage(image) : null;
             panuozzoDTO.setImageUrl(imagePath);
 
             Panuozzo newPanuozzo = new Panuozzo(
@@ -117,7 +117,7 @@ public class PanuozzoController {
             existingPanuozzo.setToppingNames(String.join(",", dto.getToppings()));
 
             if (image != null && !image.isEmpty()) {
-                String imagePath = saveImage(image);
+                String imagePath = (image != null && !image.isEmpty()) ? saveImage(image) : null;
                 existingPanuozzo.setImageUrl(imagePath);
             }
 
