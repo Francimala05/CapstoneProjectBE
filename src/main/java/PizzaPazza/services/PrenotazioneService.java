@@ -28,6 +28,9 @@ public class PrenotazioneService {
     @Autowired
     private StatoLocaleRepository statoLocaleRepository;
 
+    @Autowired
+    private EmailService emailService;
+
     private static final int MAX_POSTI = 45;
 
     //RESTITUISCE LISTA PRENOTAZIONI
@@ -92,6 +95,7 @@ public class PrenotazioneService {
         prenotazione.setNome(prenotazioneDTO.getNome());
         prenotazione.setTelefono(prenotazioneDTO.getTelefono());
         prenotazioneRepository.save(prenotazione);
+        emailService.avvisaNuovaPrenotazione(prenotazione);
         return true;
     }
 
@@ -115,5 +119,13 @@ public class PrenotazioneService {
         List<Prenotazione> prenotazioni = prenotazioneRepository.findByDataAndOrario(data,orario);
         int postiOccupati = prenotazioni.stream().mapToInt(Prenotazione::getNumeroPersone).sum();
         return MAX_POSTI - postiOccupati;
+    }
+
+    public boolean eliminaPrenotazione(Long id) {
+        if (!prenotazioneRepository.existsById(id)) {
+            return false;
+        }
+        prenotazioneRepository.deleteById(id);
+        return true;
     }
 }

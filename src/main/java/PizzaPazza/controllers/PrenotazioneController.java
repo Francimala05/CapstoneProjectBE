@@ -45,4 +45,13 @@ public class PrenotazioneController {
             return ResponseEntity.status(400).body("Prenotazione non disponibile o dati errati.");
         }
     }
+
+    // ELIMINA UNA PRENOTAZIONE
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> eliminaPrenotazione(@PathVariable Long id) {
+        if (prenotazioneService.eliminaPrenotazione(id)) {
+            return ResponseEntity.ok("Prenotazione eliminata.");
+        }
+        return ResponseEntity.status(404).body("Prenotazione non trovata.");
+    }
 }
