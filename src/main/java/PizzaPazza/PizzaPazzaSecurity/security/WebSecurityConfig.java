@@ -37,7 +37,7 @@ public class WebSecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource.corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/utente/insert").permitAll()
+                        .requestMatchers("/utente/insert", "/error").permitAll()
                         .requestMatchers("/utente/login", "/api/**").permitAll()
                         .requestMatchers("/utente/get/**").permitAll()
                         .requestMatchers("/api/ordini/asporto/utente/**").permitAll()
