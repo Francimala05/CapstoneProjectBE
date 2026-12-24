@@ -42,6 +42,8 @@ public class WebSecurityConfig {
                         .requestMatchers("/utente/insert", "/utente/login", "/error", "/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/pizzas", "/api/panuozzi", "/api/fritti", "/api/drinks", "/api/stato-locale").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/prenotazioni", "/api/contatti/**").permitAll()
+                        // Notifiche Muse: accesso con chiave segreta nell'header, verificata nel controller
+                        .requestMatchers(HttpMethod.GET, "/api/prenotazioni/da-notificare").permitAll()
                         // Solo proprietario: gestione menù, prenotazioni, chiusura locale
                         .requestMatchers("/api/pizzas/**", "/api/panuozzi/**", "/api/fritti/**", "/api/drinks/**",
                                 "/api/prenotazioni", "/api/prenotazioni/**", "/api/stato-locale")

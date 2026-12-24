@@ -14,6 +14,8 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
     List<Prenotazione> findByDataAndOrario(LocalDate data, LocalTime orario);
     //PER UTENTE
     List<Prenotazione> findByUtente(Utente utente);
+    //NUOVE PRENOTAZIONI DA NOTIFICARE (id maggiore dell'ultimo già notificato)
+    List<Prenotazione> findByIdPrenotazioneGreaterThanOrderByIdPrenotazioneAsc(Long dopoId);
 }
 
 

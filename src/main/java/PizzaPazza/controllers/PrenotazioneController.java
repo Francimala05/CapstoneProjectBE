@@ -1,12 +1,17 @@
 package PizzaPazza.controllers;
 
 import PizzaPazza.DTO.PrenotazioneDTO;
+import PizzaPazza.DTO.PrenotazioneNotificaDTO;
 import PizzaPazza.entities.Prenotazione;
 import PizzaPazza.services.PrenotazioneService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 
 @RestController
@@ -15,6 +20,9 @@ public class PrenotazioneController {
 
     @Autowired
     private PrenotazioneService prenotazioneService;
+
+    @Value("${NOTIFICA_KEY:}")
+    private String notificaKey;
 
     // RESTITUISCE LA LISTA DELLE PRENOTAZIONI
     @GetMapping
@@ -44,6 +52,31 @@ public class PrenotazioneController {
         } else {
             return ResponseEntity.status(400).body("Prenotazione non disponibile o dati errati.");
         }
+    }
+
+    // PRENOTAZIONI DA NOTIFICARE (per Muse): chiave segreta nell'header X-Notifica-Key
+    @GetMapping("/da-notificare")
+    public ResponseEntity<List<PrenotazioneNotificaDTO>> getPrenotazioniDaNotificare(
+            @RequestParam(defaultValue = "0") Long dopoId,
+            @RequestHeader(value = "X-Notifica-Key", required = false) String chiave) {
+        if (notificaKey == null || notificaKey.isBlank() || chiave == null
+                || !MessageDigest.isEqual(
+                        notificaKey.getBytes(StandardCharsets.UTF_8),
+                        chiave.getBytes(StandardCharsets.UTF_8))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
+        }
+        List<PrenotazioneNotificaDTO> daNotificare = prenotazioneService.getPrenotazioniDaNotificare(dopoId)
+                .stream()
+                .map(p -> new PrenotazioneNotificaDTO(
+                        p.getIdPrenotazione(),
+                        p.getNome(),
+                        p.getTelefono(),
+                        p.getData(),
+                        p.getOrario(),
+                        p.getNumeroPersone(),
+                        p.getAltrePreferenze()))
+                .toList();
+        return ResponseEntity.ok(daNotificare);
     }
 
     // ELIMINA UNA PRENOTAZIONE
