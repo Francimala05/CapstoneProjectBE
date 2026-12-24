@@ -121,6 +121,11 @@ public class PrenotazioneService {
         return MAX_POSTI - postiOccupati;
     }
 
+    //PRENOTAZIONI DA NOTIFICARE DOPO UN CERTO ID, IN ORDINE DI ID
+    public List<Prenotazione> getPrenotazioniDaNotificare(Long dopoId) {
+        return prenotazioneRepository.findByIdPrenotazioneGreaterThanOrderByIdPrenotazioneAsc(dopoId);
+    }
+
     public boolean eliminaPrenotazione(Long id) {
         if (!prenotazioneRepository.existsById(id)) {
             return false;
