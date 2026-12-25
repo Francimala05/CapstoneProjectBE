@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Async;
 
 @Service
 public class EmailService {
@@ -21,6 +22,7 @@ public class EmailService {
 
     // Invia al gestore l'avviso di una nuova prenotazione.
     // Se email/SMTP non sono configurati, salta senza bloccare la prenotazione.
+    @Async
     public void avvisaNuovaPrenotazione(Prenotazione p) {
         if (mailSender == null || gestoreEmail == null || gestoreEmail.isBlank()
                 || mittente == null || mittente.isBlank()) {
