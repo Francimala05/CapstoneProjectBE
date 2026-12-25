@@ -1,31 +1,35 @@
 package PizzaPazza.services;
 
 import PizzaPazza.entities.Prenotazione;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Service;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class EmailService {
 
-    @Autowired(required = false)
-    private JavaMailSender mailSender;
-
     @Value("${gestore.email:}")
     private String gestoreEmail;
 
-    @Value("${spring.mail.username:}")
-    private String mittente;
+    @Value("${brevo.api.key:}")
+    private String brevoApiKey;
 
-    // Invia al gestore l'avviso di una nuova prenotazione.
-    // Se email/SMTP non sono configurati, salta senza bloccare la prenotazione.
+    @Value("${brevo.sender.email:}")
+    private String brevoSender;
+
     @Async
     public void avvisaNuovaPrenotazione(Prenotazione p) {
-        if (mailSender == null || gestoreEmail == null || gestoreEmail.isBlank()
-                || mittente == null || mittente.isBlank()) {
+        if (gestoreEmail == null || gestoreEmail.isBlank()
+                || brevoApiKey == null || brevoApiKey.isBlank()
+                || brevoSender == null || brevoSender.isBlank()) {
             System.out.println("Email gestore non configurata: avviso prenotazione saltato.");
             return;
         }
@@ -33,11 +37,15 @@ public class EmailService {
             String nome = p.getNome() != null && !p.getNome().isBlank()
                     ? p.getNome()
                     : (p.getUtente() != null ? p.getUtente().getUsername() : "Cliente");
-            SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(mittente);
-            msg.setTo(gestoreEmail);
-            msg.setSubject("Nuova prenotazione Pizza Pazza - " + nome + " - " + p.getData() + " " + p.getOrario());
-            msg.setText("Nuova prenotazione dal sito Pizza Pazza:\n\n"
+            RestTemplate rt = new RestTemplate();
+            HttpHeaders h = new HttpHeaders();
+            h.setContentType(MediaType.APPLICATION_JSON);
+            h.set("api-key", brevoApiKey);
+            Map<String, Object> body = new HashMap<>();
+            body.put("sender", Map.of("name", "Pizza Pazza", "email", brevoSender));
+            body.put("to", List.of(Map.of("email", gestoreEmail)));
+            body.put("subject", "Nuova prenotazione Pizza Pazza - " + nome + " - " + p.getData() + " " + p.getOrario());
+            body.put("textContent", "Nuova prenotazione dal sito Pizza Pazza:\n\n"
                     + "Nome: " + nome + "\n"
                     + "Telefono: " + (p.getTelefono() != null ? p.getTelefono() : "-") + "\n"
                     + "Data: " + p.getData() + "\n"
@@ -45,7 +53,8 @@ public class EmailService {
                     + "Persone: " + p.getNumeroPersone() + "\n"
                     + "Preferenze: " + (p.getAltrePreferenze() != null && !p.getAltrePreferenze().isBlank()
                         ? p.getAltrePreferenze() : "-") + "\n");
-            mailSender.send(msg);
+            rt.postForEntity("https://api.brevo.com/v3/smtp/email", new HttpEntity<>(body, h), String.class);
+            System.out.println("Email gestore inviata via Brevo API.");
         } catch (Exception e) {
             System.out.println("Invio email gestore fallito: " + e.getMessage());
         }
