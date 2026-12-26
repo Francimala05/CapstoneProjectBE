@@ -1,1 +1,2 @@
 ALTER TABLE prenotazioni ALTER COLUMN id_utente DROP NOT NULL;
+ALTER TABLE prenotazioni ADD COLUMN IF NOT EXISTS token_gestione VARCHAR(255);
