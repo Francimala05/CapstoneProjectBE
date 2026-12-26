@@ -47,4 +47,7 @@ public class Prenotazione {
 
 	@Column
 	private String telefono;
+
+	@Column
+	private String tokenGestione;
 }

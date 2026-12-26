@@ -45,10 +45,10 @@ public class PrenotazioneController {
     @PostMapping
     public ResponseEntity<String> aggiungiPrenotazione(@RequestBody PrenotazioneDTO prenotazioneDTO) {
 
-        boolean prenotazioneConfermata = prenotazioneService.aggiungiPrenotazione(prenotazioneDTO);
+        Prenotazione creata = prenotazioneService.aggiungiPrenotazione(prenotazioneDTO);
 
-        if (prenotazioneConfermata) {
-            return ResponseEntity.ok("Prenotazione confermata!");
+        if (creata != null) {
+            return ResponseEntity.ok("{\"messaggio\":\"Prenotazione confermata!\",\"token\":\"" + creata.getTokenGestione() + "\"}");
         } else {
             return ResponseEntity.status(400).body("Prenotazione non disponibile o dati errati.");
         }
@@ -77,6 +77,27 @@ public class PrenotazioneController {
                         p.getAltrePreferenze()))
                 .toList();
         return ResponseEntity.ok(daNotificare);
+    }
+
+    @GetMapping("/gestione/{token}")
+    public ResponseEntity<PrenotazioneNotificaDTO> getByToken(@PathVariable String token) {
+        return prenotazioneService.getByToken(token)
+                .map(p -> ResponseEntity.ok(new PrenotazioneNotificaDTO(p.getIdPrenotazione(), p.getNome(), p.getTelefono(), p.getData(), p.getOrario(), p.getNumeroPersone(), p.getAltrePreferenze())))
+                .orElse(ResponseEntity.status(404).body(null));
+    }
+
+    @PutMapping("/gestione/{token}")
+    public ResponseEntity<String> modificaByToken(@PathVariable String token, @RequestBody PrenotazioneDTO dto) {
+        return prenotazioneService.modificaByToken(token, dto)
+                ? ResponseEntity.ok("Prenotazione modificata!")
+                : ResponseEntity.status(400).body("Modifica non disponibile o dati errati.");
+    }
+
+    @DeleteMapping("/gestione/{token}")
+    public ResponseEntity<String> eliminaByToken(@PathVariable String token) {
+        return prenotazioneService.eliminaByToken(token)
+                ? ResponseEntity.ok("Prenotazione eliminata.")
+                : ResponseEntity.status(404).body("Prenotazione non trovata.");
     }
 
     // ELIMINA UNA PRENOTAZIONE

@@ -51,10 +51,10 @@ public class PrenotazioneService {
         return prenotazioneRepository.findByUtente(utente);
     }
 
-    public boolean aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO) {
+    public Prenotazione aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO) {
         // Locale chiuso manualmente dal proprietario: niente prenotazioni
         if (statoLocaleRepository.findById(1L).map(s -> s.isChiusoManualmente()).orElse(false)) {
-            return false;
+            return null;
         }
         String username = prenotazioneDTO.getUsername();
         Utente utente = null;
@@ -65,7 +65,7 @@ public class PrenotazioneService {
         if (utente == null) {
             if (prenotazioneDTO.getNome() == null || prenotazioneDTO.getNome().isBlank()
                     || prenotazioneDTO.getTelefono() == null || prenotazioneDTO.getTelefono().isBlank()) {
-                return false;
+                return null;
             }
         }
         LocalDate data = prenotazioneDTO.getData();
@@ -77,11 +77,11 @@ public class PrenotazioneService {
 
         // Controllo della validità dell'orario e disponibilità dei posti
         if (!orarioValido(dataOra)) {
-            return false;
+            return null;
         }
 
         if (!disponibilitaPosti(data, orario, numeroPersone)) {
-            return false;
+            return null;
         }
 
         //CREAZIONE PRENOTAZIONE
@@ -94,9 +94,10 @@ public class PrenotazioneService {
         prenotazione.setCognome(utente != null ? utente.getCognome() : null);
         prenotazione.setNome(prenotazioneDTO.getNome());
         prenotazione.setTelefono(prenotazioneDTO.getTelefono());
+        prenotazione.setTokenGestione(java.util.UUID.randomUUID().toString());
         prenotazioneRepository.save(prenotazione);
         emailService.avvisaNuovaPrenotazione(prenotazione);
-        return true;
+        return prenotazione;
     }
 
 
@@ -126,9 +127,38 @@ public class PrenotazioneService {
         return prenotazioneRepository.findByIdPrenotazioneGreaterThanOrderByIdPrenotazioneAsc(dopoId);
     }
 
+    public java.util.Optional<Prenotazione> getByToken(String token) {
+        return prenotazioneRepository.findAll().stream()
+                .filter(p -> token != null && token.equals(p.getTokenGestione())).findFirst();
+    }
+
+    public boolean modificaByToken(String token, PrenotazioneDTO dto) {
+        var opt = getByToken(token);
+        if (opt.isEmpty()) return false;
+        Prenotazione p = opt.get();
+        LocalDateTime dataOra = LocalDateTime.of(dto.getData(), dto.getOrario());
+        if (!orarioValido(dataOra)) return false;
+        int occupatiAltri = prenotazioneRepository.findByDataAndOrario(dto.getData(), dto.getOrario()).stream()
+                .filter(x -> !x.getIdPrenotazione().equals(p.getIdPrenotazione()))
+                .mapToInt(Prenotazione::getNumeroPersone).sum();
+        if (occupatiAltri + dto.getNumeroPersone() > MAX_POSTI) return false;
+        p.setData(dto.getData()); p.setOrario(dto.getOrario());
+        p.setNumeroPersone(dto.getNumeroPersone()); p.setAltrePreferenze(dto.getAltrePreferenze());
+        prenotazioneRepository.save(p);
+        emailService.avvisaNuovaPrenotazione(p);
+        return true;
+    }
+
+    public boolean eliminaByToken(String token) {
+        var opt = getByToken(token);
+        if (opt.isEmpty()) return false;
+        prenotazioneRepository.deleteById(opt.get().getIdPrenotazione());
+        return true;
+    }
+
     public boolean eliminaPrenotazione(Long id) {
         if (!prenotazioneRepository.existsById(id)) {
-            return false;
+            return null;
         }
         prenotazioneRepository.deleteById(id);
         return true;
