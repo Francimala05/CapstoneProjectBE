@@ -26,7 +26,12 @@ public class EmailService {
     private String brevoSender;
 
     @Async
-    public void avvisaNuovaPrenotazione(Prenotazione p) {
+    public void avvisaNuovaPrenotazione(Prenotazione p) { avvisa(p, "Nuova prenotazione"); }
+    @Async
+    public void avvisaModificaPrenotazione(Prenotazione p) { avvisa(p, "Prenotazione MODIFICATA"); }
+    @Async
+    public void avvisaEliminazionePrenotazione(Prenotazione p) { avvisa(p, "Prenotazione ELIMINATA"); }
+    private void avvisa(Prenotazione p, String tipo) {
         if (gestoreEmail == null || gestoreEmail.isBlank()
                 || brevoApiKey == null || brevoApiKey.isBlank()
                 || brevoSender == null || brevoSender.isBlank()) {
@@ -44,8 +49,8 @@ public class EmailService {
             Map<String, Object> body = new HashMap<>();
             body.put("sender", Map.of("name", "Pizza Pazza", "email", brevoSender));
             body.put("to", List.of(Map.of("email", gestoreEmail)));
-            body.put("subject", "Nuova prenotazione Pizza Pazza - " + nome + " - " + p.getData() + " " + p.getOrario());
-            body.put("textContent", "Nuova prenotazione dal sito Pizza Pazza:\n\n"
+            body.put("subject", tipo + " Pizza Pazza - " + nome + " - " + p.getData() + " " + p.getOrario());
+            body.put("textContent", tipo + " dal sito Pizza Pazza:\n\n"
                     + "Nome: " + nome + "\n"
                     + "Telefono: " + (p.getTelefono() != null ? p.getTelefono() : "-") + "\n"
                     + "Data: " + p.getData() + "\n"

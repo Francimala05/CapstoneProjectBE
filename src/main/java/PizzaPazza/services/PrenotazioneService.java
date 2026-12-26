@@ -145,13 +145,14 @@ public class PrenotazioneService {
         p.setData(dto.getData()); p.setOrario(dto.getOrario());
         p.setNumeroPersone(dto.getNumeroPersone()); p.setAltrePreferenze(dto.getAltrePreferenze());
         prenotazioneRepository.save(p);
-        emailService.avvisaNuovaPrenotazione(p);
+        emailService.avvisaModificaPrenotazione(p);
         return true;
     }
 
     public boolean eliminaByToken(String token) {
         var opt = getByToken(token);
         if (opt.isEmpty()) return false;
+        emailService.avvisaEliminazionePrenotazione(opt.get());
         prenotazioneRepository.deleteById(opt.get().getIdPrenotazione());
         return true;
     }
