@@ -159,7 +159,7 @@ public class PrenotazioneService {
 
     public boolean eliminaPrenotazione(Long id) {
         if (!prenotazioneRepository.existsById(id)) {
-            return null;
+            return false;
         }
         prenotazioneRepository.deleteById(id);
         return true;
