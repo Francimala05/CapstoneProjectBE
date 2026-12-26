@@ -32,6 +32,7 @@ public class EmailService {
     @Async
     public void avvisaEliminazionePrenotazione(Prenotazione p) { avvisa(p, "Prenotazione ELIMINATA"); }
     private void avvisa(Prenotazione p, String tipo) {
+        if (p.getNome() != null && p.getNome().startsWith("Prova Muse")) { System.out.println("Prova Muse: email saltata."); return; }
         if (gestoreEmail == null || gestoreEmail.isBlank()
                 || brevoApiKey == null || brevoApiKey.isBlank()
                 || brevoSender == null || brevoSender.isBlank()) {
