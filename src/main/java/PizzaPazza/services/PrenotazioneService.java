@@ -52,8 +52,18 @@ public class PrenotazioneService {
     }
 
     public Prenotazione aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO) {
-        // Locale chiuso manualmente dal proprietario: niente prenotazioni
-        if (statoLocaleRepository.findById(1L).map(s -> s.isChiusoManualmente()).orElse(false)) {
+        return aggiungiPrenotazione(prenotazioneDTO, false);
+    }
+
+    // Prenotazione inserita dal proprietario per conto di un cliente:
+    // niente blocco da chiusura manuale, nessuna email (è già nel gestionale)
+    public Prenotazione aggiungiPrenotazioneProprietario(PrenotazioneDTO prenotazioneDTO) {
+        return aggiungiPrenotazione(prenotazioneDTO, true);
+    }
+
+    private Prenotazione aggiungiPrenotazione(PrenotazioneDTO prenotazioneDTO, boolean dalProprietario) {
+        // Locale chiuso manualmente dal proprietario: niente prenotazioni dal sito
+        if (!dalProprietario && statoLocaleRepository.findById(1L).map(s -> s.isChiusoManualmente()).orElse(false)) {
             return null;
         }
         String username = prenotazioneDTO.getUsername();
@@ -96,7 +106,9 @@ public class PrenotazioneService {
         prenotazione.setTelefono(prenotazioneDTO.getTelefono());
         prenotazione.setTokenGestione(java.util.UUID.randomUUID().toString());
         prenotazioneRepository.save(prenotazione);
-        emailService.avvisaNuovaPrenotazione(prenotazione);
+        if (!dalProprietario) {
+            emailService.avvisaNuovaPrenotazione(prenotazione);
+        }
         return prenotazione;
     }
 
@@ -154,6 +166,21 @@ public class PrenotazioneService {
         if (opt.isEmpty()) return false;
         emailService.avvisaEliminazionePrenotazione(opt.get());
         prenotazioneRepository.deleteById(opt.get().getIdPrenotazione());
+        return true;
+    }
+
+    // Modifica numero persone dal proprietario: nessuna email al gestore
+    public boolean modificaPersoneProprietario(Long id, int numeroPersone) {
+        if (numeroPersone < 1 || numeroPersone > MAX_POSTI) return false;
+        var opt = prenotazioneRepository.findById(id);
+        if (opt.isEmpty()) return false;
+        Prenotazione p = opt.get();
+        int occupatiAltri = prenotazioneRepository.findByDataAndOrario(p.getData(), p.getOrario()).stream()
+                .filter(x -> !x.getIdPrenotazione().equals(p.getIdPrenotazione()))
+                .mapToInt(Prenotazione::getNumeroPersone).sum();
+        if (occupatiAltri + numeroPersone > MAX_POSTI) return false;
+        p.setNumeroPersone(numeroPersone);
+        prenotazioneRepository.save(p);
         return true;
     }
 
