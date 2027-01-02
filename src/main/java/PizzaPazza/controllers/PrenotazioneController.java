@@ -54,6 +54,17 @@ public class PrenotazioneController {
         }
     }
 
+    // AGGIUNGERE UNA PRENOTAZIONE PER CONTO DI UN CLIENTE (solo proprietario)
+    @PostMapping("/proprietario")
+    public ResponseEntity<String> aggiungiPrenotazioneProprietario(@RequestBody PrenotazioneDTO prenotazioneDTO) {
+        Prenotazione creata = prenotazioneService.aggiungiPrenotazioneProprietario(prenotazioneDTO);
+        if (creata != null) {
+            return ResponseEntity.ok("{\"messaggio\":\"Prenotazione aggiunta!\"}");
+        } else {
+            return ResponseEntity.status(400).body("Prenotazione non disponibile o dati errati.");
+        }
+    }
+
     // PRENOTAZIONI DA NOTIFICARE (per Muse): chiave segreta nell'header X-Notifica-Key
     @GetMapping("/da-notificare")
     public ResponseEntity<List<PrenotazioneNotificaDTO>> getPrenotazioniDaNotificare(
@@ -98,6 +109,14 @@ public class PrenotazioneController {
         return prenotazioneService.eliminaByToken(token)
                 ? ResponseEntity.ok("Prenotazione eliminata.")
                 : ResponseEntity.status(404).body("Prenotazione non trovata.");
+    }
+
+    // MODIFICA NUMERO PERSONE (solo proprietario, nessuna email)
+    @PutMapping("/{id}/persone")
+    public ResponseEntity<String> modificaPersone(@PathVariable Long id, @RequestBody PrenotazioneDTO dto) {
+        return prenotazioneService.modificaPersoneProprietario(id, dto.getNumeroPersone())
+                ? ResponseEntity.ok("Numero persone aggiornato.")
+                : ResponseEntity.status(400).body("Modifica non disponibile o dati errati.");
     }
 
     // ELIMINA UNA PRENOTAZIONE
